@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Локальный запуск LLM: софт и стек домашней ИИ-лаборатории</title>
+  <meta name="description" content="Справочник инструментов для локального запуска LLM, маршрутизации, RAG, кодинг-агентов, голоса, OCR и мониторинга. Материалы к докладу Т1 ЛАМПА Джуниор.">
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --tint: #ebf2fa;
+      --ink: #1f2428;
+      --muted: #525c66;
+      --border: #d7e0ea;
+      --accent: #0082b0;
+      --accent-bright: #1daff7;
+      --navy: #004574;
+      --ok-bg: #e7f6ee;
+      --ok-fg: #0d6839;
+      --warn-bg: #fef3d6;
+      --warn-fg: #854d0e;
+      --risk-bg: #fde8e8;
+      --risk-fg: #9b1c1c;
+      --neutral-bg: #eef2f6;
+      --neutral-fg: #374151;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: #eef3f8;
+      color: #0b3b5c;
+      padding: 0.12em 0.38em;
+      border-radius: 5px;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header.hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #006694 100%);
+      color: #ffffff;
+      padding: 36px 0 28px;
+      border-bottom: 4px solid var(--accent-bright);
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      color: #cbe9fa;
+      margin: 0 0 8px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.18;
+      font-weight: 700;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 760px;
+      font-size: 17px;
+      color: #e6f3fc;
+    }
+
+    .starter-box {
+      margin-top: 22px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+    }
+
+    .starter-box strong {
+      color: #ffffff;
+    }
+
+    .starter-box code {
+      background: rgba(0, 20, 38, 0.45);
+      color: #e0f4ff;
+    }
+
+    /* Navigation + quick filter */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      padding: 10px 0;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1 1 600px;
+    }
+
+    nav.toc a {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    nav.toc a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .filter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 220px;
+      max-width: 300px;
+    }
+
+    .filter-wrap input[type="search"] {
+      width: 100%;
+      font-family: var(--sans);
+      font-size: 14px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .filter-wrap input[type="search"]:focus {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .filter-count {
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Main sections */
+    main {
+      padding: 28px 0 56px;
+    }
+
+    section {
+      margin-top: 38px;
+      scroll-margin-top: 78px;
+    }
+
+    section:first-child {
+      margin-top: 0;
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 23px;
+      line-height: 1.25;
+      color: var(--navy);
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .sec-note {
+      margin: 8px 0 16px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 17px;
+      color: var(--ink);
+    }
+
+    /* Layer diagram */
+    .layers {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    .layer-row {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 12px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .layer-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--navy);
+    }
+
+    .layer-items {
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+
+    /* Cards grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card:hover {
+      border-color: #9ec5df;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: #2c343b;
+    }
+
+    .card-meta {
+      margin-top: auto;
+      padding-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .b-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .b-risk { background: var(--risk-bg); color: var(--risk-fg); }
+    .b-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+
+    /* Callouts */
+    .callout {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--tint);
+      font-size: 14.5px;
+    }
+
+    .callout.warn {
+      background: #fffbeb;
+      border-color: #f3d58d;
+    }
+
+    .callout strong {
+      color: var(--navy);
+    }
+
+    .callout.warn strong {
+      color: #7c4207;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f0f5fa;
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 22px 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    footer p {
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .layer-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .filter-wrap {
+        max-width: none;
+      }
+    }
+
+    @media print {
+      .topbar {
+        display: none;
+      }
+      body {
+        background: #ffffff;
+      }
+      .card, .table-wrap {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Т1 ЛАМПА Джуниор · Екатеринбург · Материалы к докладу «Своя локальная AI-лаборатория»</p>
+      <h1>Софт для локального запуска LLM и сопутствующий стек</h1>
+      <p class="lead">Проверенный перечень инструментов: серверы инференса, шлюзы, интерфейсы чата, RAG, векторные БД, кодинг-агенты, голос, OCR и мониторинг. Сведения и лицензии выверены по состоянию на ноябрь 2026 года.</p>
+      <div class="starter-box">
+        <strong>Рабочий минимум на один вечер:</strong> <code>llama.cpp</code> + <code>llama-swap</code> + <code>Open WebUI</code> + <code>Qdrant</code>. Этой связки достаточно, чтобы запускать GGUF-модели на одной видеокарте (24 ГБ VRAM) или Mac, переключаться между ними без перезапуска сервиса, вести чат с документами и хранить векторный индекс.
+      </div>
+    </div>
+  </header>
+
+  <div class="topbar">
+    <div class="wrap topbar-inner">
+      <nav class="toc" aria-label="Разделы страницы">
+        <a href="#layers">Слои</a>
+        <a href="#inference">Инференс</a>
+        <a href="#gateway">Шлюз</a>
+        <a href="#chat">Чат-клиенты</a>
+        <a href="#rag">RAG и БД</a>
+        <a href="#docs">Документы и OCR</a>
+        <a href="#coding">Код и агенты</a>
+        <a href="#voice-media">Голос и медиа</a>
+        <a href="#ops">Поиск и мониторинг</a>
+        <a href="#topology">Топология</a>
+        <a href="#licenses">Лицензии</a>
+      </nav>
+      <div class="filter-wrap">
+        <input id="tool-filter" type="search" placeholder="Фильтр по названию или задаче..." aria-label="Фильтр инструментов">
+        <span id="filter-count" class="filter-count"></span>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section id="layers">
+      <h2>Архитектура стека по слоям</h2>
+      <p class="sec-note">Локальная лаборатория разделяется на пять независимых уровней. Компоненты внутри слоя заменяются без перестройки всей системы, пока между ними сохраняется OpenAI-совместимый API.</p>
+      <div class="layers">
+        <div class="layer-row">
+          <div class="layer-name">1. Клиенты</div>
+          <div class="layer-items">Веб-чаты (Open WebUI, LibreChat), редакторы кода (Cline, Aider, OpenCode), голосовой ассистент, боты и автоматизация.</div>
+        </div>
+        <div class="layer-row">
+          <div class="layer-name">2. Шлюз (Gateway)</div>
+          <div class="layer-items">LiteLLM (единый endpoint, ключи, резервный маршрут между машинами) и llama-swap (динамическая загрузка GGUF в VRAM).</div>
+        </div>
+        <div class="layer-row">
+          <div class="layer-name">3. Инференс</div>
+          <div class="layer-items">llama.cpp, vLLM, SGLang, MLX для LLM; ComfyUI / edge-dit.cpp для генерации медиа; faster-whisper и ONNX Runtime для речи и зрения.</div>
+        </div>
+        <div class="layer-row">
+          <div class="layer-name">4. Данные и память</div>
+          <div class="layer-items">Векторные БД (Qdrant, LanceDB, pgvector), полнотекст (Meilisearch, OpenSearch), разбор документов (Docling, MinerU), Postgres и S3.</div>
+        </div>
+        <div class="layer-row">
+          <div class="layer-name">5. Наблюдаемость</div>
+          <div class="layer-items">Arize Phoenix (трассировка для одного сервера), Langfuse (промышленная аналитика и оценка), метрики GPU (nvtop, Prometheus, Grafana).</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="inference">
+      <h2>Серверы инференса (ядро запуска LLM)</h2>
+      <p class="sec-note">Движки, которые загружают веса модели в память и отдают OpenAI-совместимый API.</p>
+      <div class="grid">
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">llama.cpp (<code>llama-server</code>)</h3>
+              <div class="card-sub">CUDA, Vulkan, Metal, CPU · формат GGUF</div>
+            </div>
+            <span class="badge b-ok">MIT</span>
+          </div>
+          <p>Базовый движок с максимальным контролем над памятью и квантованием. Поддерживает выгрузку экспертов MoE в оперативную память (<code>-ot</code>), квантование KV-кэша и грамматики GBNF для строгого JSON.</p>
+          <div class="card-meta">С конца 2025 года в <code>llama-server</code> встроен <code>router mode</code> (<code>--models-dir</code>): запускает дочерние процессы по запросу, но лимит <code>--models-max</code> считает модели поштучно, а не по объёму VRAM.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">llama-swap</h3>
+              <div class="card-sub">Менеджер моделей поверх серверов</div>
+            </div>
+            <span class="badge b-ok">MIT</span>
+          </div>
+          <p>Небольшой прокси на Go с одним YAML-файлом. Держит несколько бэкендов за одним адресом, загружает нужную модель по полю <code>model</code> в запросе и выгружает неиспользуемые по TTL.</p>
+          <div class="card-meta">Управляет <code>llama-server</code>, <code>vLLM</code>, <code>stable-diffusion.cpp</code> и <code>ComfyUI</code>; позволяет задавать группы совместного размещения в VRAM и фильтры флагов.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Ollama</h3>
+              <div class="card-sub">Локальный сервис и реестр моделей</div>
+            </div>
+            <span class="badge b-ok">MIT</span>
+          </div>
+          <p>Ставится одной командой, хранит модели как контейнерные образы и поддерживается в 150+ сторонних приложениях. Подходит для одного пользователя на старте.</p>
+          <div class="card-meta">Ограничение: при параллельной нагрузке заметно уступает vLLM и SGLang, а тонкая настройка флагов инференса скрыта за оболочкой.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">LM Studio (+ <code>llmster</code>)</h3>
+              <div class="card-sub">Десктоп и фоновый демон</div>
+            </div>
+            <span class="badge b-warn">Проприетарная</span>
+          </div>
+          <p>Графический клиент на <code>llama.cpp</code> и <code>MLX</code> для ручного сравнения квантов и локального API (OpenAI и Anthropic endpoints). С июля 2025 года бесплатен для дома и внутреннего использования в компаниях.</p>
+          <div class="card-meta">CLI <code>lms</code>, SDK и MLX-движок открыты под MIT; приложение закрыто (запрещён перепродаваемый SaaS). Фоновый режим без GUI работает через демон <code>llmster</code>.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">vLLM</h3>
+              <div class="card-sub">Серверный движок · NVIDIA, AMD, MetaX</div>
+            </div>
+            <span class="badge b-ok">Apache-2.0</span>
+          </div>
+          <p>Стандарт для многопользовательской работы и агентских очередей: continuous batching, PagedAttention, тензорный параллелизм, кэширование префиксов и предзаполнение по частям.</p>
+          <div class="card-meta">Поддерживает FP8/AWQ/GPTQ и профили нагрузки с десятками одновременных запросов.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">SGLang</h3>
+              <div class="card-sub">Агентские пайплайны и VLM</div>
+            </div>
+            <span class="badge b-ok">Apache-2.0</span>
+          </div>
+          <p>Высокопроизводительный сервер инференса с технологией RadixAttention: сохраняет общий KV-кэш длинных системных промптов, шаблонов и историй диалога между запросами.</p>
+          <div class="card-meta">Ускоряет структурированный вывод (JSON Schema) и мультимодальные цепочки.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">MLX / mlx-lm</h3>
+              <div class="card-sub">Apple Silicon (unified memory)</div>
+            </div>
+            <span class="badge b-ok">MIT</span>
+          </div>
+          <p>Фреймворк Apple для M-чипов. Работает напрямую с объединённой памятью и на 20–30 % быстрее Metal-сборки <code>llama.cpp</code> на генерации, а также лучше переносит 4-битные форматы вроде MXFP4.</p>
+          <div class="card-meta">В линейку также входят <code>mlx-vlm</code> и <code>mlx-audio</code> для зрения и речи на Mac.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Смежные раннеры: DiT и ONNX</h3>
+              <div class="card-sub">Изображения, видео и классическое CV</div>
+            </div>
+            <span class="badge b-ok">MIT / Apache-2.0</span>
+          </div>
+          <p><strong>stable-diffusion.cpp</strong> (MIT) и <strong>edge-dit.cpp</strong> (Apache-2.0, ggml) запускают диффузионные модели FLUX, SD 3.5 и Wan в квантах на 24 ГБ VRAM с выгрузкой компонентов.</p>
+          <div class="card-meta"><strong>ONNX Runtime</strong> (MIT) и <strong>OpenVINO</strong> (Apache-2.0) закрывают лёгкие задачи OCR, детекции и VAD на CPU и встроенной графике.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="gateway">
+      <h2>Шлюз и маршрутизация запросов</h2>
+      <p class="sec-note">Разделяйте маршрутизацию между машинами и управление памятью видеокарты: внешний шлюз направляет трафик на узел, а локальный менеджер подгружает требуемые веса.</p>
+      <div class="grid">
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">LiteLLM Proxy</h3>
+              <div class="card-sub">Единый OpenAI-шлюз</div>
+            </div>
+            <span class="badge b-ok">MIT core + EE</span>
+          </div>
+          <p>Объединяет локальные серверы инференса и внешние API за одним адресом. Настраивает приоритеты и автоматический переход на резервный узел (<code>order</code>), проверку доступности, виртуальные ключи и лимиты бюджета с админкой на PostgreSQL.</p>
+          <div class="card-meta">Типовая схема для дома: основная нагрузка идёт на RTX 4090, резерв (fallback) уходит на Mac или Strix Halo.</div>
+        </article>
+      </div>
+      <div class="callout">
+        <strong>Практика из эксплуатации:</strong> ставьте <code>LiteLLM</code> поверх <code>llama-swap</code>. Для <code>health check</code> выбирайте самую лёгкую модель, чтобы не прогревать тяжёлые веса, а <code>num_retries</code> ставьте в <code>0</code> для мгновенного переключения на запасной сервер. Внешний доступ закрывайте через Tailscale или allow-list и TLS.
+      </div>
+    </section>
+
+    <section id="chat">
+      <h2>Чат-интерфейсы и десктопные клиенты</h2>
+      <p class="sec-note">Готовые веб-оболочки и приложения для диалога с моделью, работы с файлами и подключения инструментов.</p>
+      <div class="grid">
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Open WebUI</h3>
+              <div class="card-sub">Дефолт для домашнего сервера</div>
+            </div>
+            <span class="badge b-warn">Branding clause</span>
+          </div>
+          <p>Веб-платформа в одном контейнере: нативная поддержка Ollama и OpenAI API, встроенный RAG (гибридный поиск, 13 векторных БД), пайплайны, MCP-серверы, голос и видео, разграничение прав RBAC/SSO.</p>
+          <div class="card-meta">Лицензия Open WebUI License (не OSI): с версии 0.6.6 запрещено удалять брендинг при аудитории свыше 50 пользователей за 30 дней без отдельной лицензии.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">LibreChat</h3>
+              <div class="card-sub">Мультипровайдерный чат · ClickHouse</div>
+            </div>
+            <span class="badge b-ok">MIT</span>
+          </div>
+          <p>Гибкий веб-интерфейс со сравнением ответов моделей рядом (side-by-side), встроенным интерпретатором кода, артефактами, агентами и полноценной авторизацией.</p>
+          <div class="card-meta">В конце 2025 года проект приобрёл ClickHouse для развития открытого аналитического стека; код остаётся под чистым MIT без ограничений на брендинг.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">AnythingLLM</h3>
+              <div class="card-sub">Рабочие пространства с документами</div>
+            </div>
+            <span class="badge b-ok">MIT</span>
+          </div>
+          <p>Изолированные рабочие пространства (workspaces) под разные папки и проекты, встроенный лёгкий RAG, агентские навыки и готовые сборки для десктопа и Docker.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Jan (Jan.ai)</h3>
+              <div class="card-sub">Десктопный клиент</div>
+            </div>
+            <span class="badge b-ok">Apache-2.0</span>
+          </div>
+          <p>Кроссплатформенное приложение (macOS, Windows, Linux) на <code>llama.cpp</code> и <code>MLX</code> с локальным OpenAI-совместимым сервером и поддержкой MCP. В мае 2025 года код перевели с AGPL на Apache-2.0.</p>
+          <div class="card-meta">Нюанс: локальный API работает только при запущенном окне приложения, полноценной фоновой службы пока нет.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Khoj</h3>
+              <div class="card-sub">Ассистент поверх личных заметок</div>
+            </div>
+            <span class="badge b-warn">AGPL-3.0</span>
+          </div>
+          <p>Поиск и чат по заметкам в Markdown, Org-mode, Notion и PDF; подключается к Obsidian, Emacs, браузеру и мессенджерам, умеет запускать запланированных агентов.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">NextChat и HF Chat UI</h3>
+              <div class="card-sub">Лёгкие веб-клиенты</div>
+            </div>
+            <span class="badge b-ok">MIT / Apache-2.0</span>
+          </div>
+          <p><strong>NextChat</strong> (MIT, история диалогов хранится в браузере, есть мобильные и десктоп-сборки) и <strong>HuggingFace Chat UI</strong> (Apache-2.0, интерфейс HuggingChat для любых OpenAI API): минималистичные клиенты для быстрого старта.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">LobeChat (LobeHub)</h3>
+              <div class="card-sub">Веб-чат с маркетплейсом плагинов</div>
+            </div>
+            <span class="badge b-warn">LobeHub License</span>
+          </div>
+          <p>Развитый интерфейс с базой знаний, плагинами и TTS/STT. Подходит для внутреннего использования, но модификация и распространение производных версий требуют коммерческой лицензии.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Reor</h3>
+              <div class="card-sub">Заметки с локальным RAG</div>
+            </div>
+            <span class="badge b-risk">Архивирован · AGPL-3.0</span>
+          </div>
+          <p>Редактор локальных Markdown-заметок с автоматической перелинковкой на базе LanceDB и Ollama. Репозиторий переведён в архив, проект больше не развивается.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="rag">
+      <h2>RAG-платформы, память агентов и векторные БД</h2>
+      <p class="sec-note">На практике качество поиска по документам сильнее зависит от аккуратного разбора таблиц и заголовков до индексации, чем от выбора самой базы данных.</p>
+
+      <h3>Платформы знаний и графы</h3>
+      <div class="grid">
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">RAGFlow</h3>
+              <div class="card-sub">Глубокий парсинг и гибридный поиск</div>
+            </div>
+            <span class="badge b-ok">Apache-2.0</span>
+          </div>
+          <p>Сильный движок разбора документов DeepDoc (макет страниц, OCR, сложные таблицы), шаблонная нарезка на фрагменты и агентские пайплайны. В составе сервера используются компоненты на Go.</p>
+          <div class="card-meta">Тяжёлый стек: минимум 4 vCPU, 16 ГБ RAM и 50 ГБ диска; официальные Docker-образы собраны под x86.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Dify</h3>
+              <div class="card-sub">Low-code платформа для агентов и RAG</div>
+            </div>
+            <span class="badge b-warn">Apache-2.0 + условия</span>
+          </div>
+          <p>Визуальный редактор конвейеров знаний, агентов и инструментов с публикацией готового сервиса как API или MCP-сервера. Требует миграций БД при мажорных обновлениях.</p>
+          <div class="card-meta">Условия лицензии запрещают multi-tenant SaaS (один арендатор на рабочее пространство) и удаление логотипа во фронтенде.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">LightRAG</h3>
+              <div class="card-sub">Векторы + граф сущностей</div>
+            </div>
+            <span class="badge b-ok">MIT</span>
+          </div>
+          <p>Объединяет векторное извлечение с графом связей между сущностями в режимах <code>local</code>, <code>global</code>, <code>hybrid</code> и <code>mix</code>. Быстрее и дешевле классического GraphRAG.</p>
+          <div class="card-meta">Для стабильной работы вне экспериментов разработчики советуют переключаться с файлового хранения на PostgreSQL.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Onyx (бывший Danswer)</h3>
+              <div class="card-sub">Корпоративный поиск с правами доступа</div>
+            </div>
+            <span class="badge b-ok">MIT core + EE</span>
+          </div>
+          <p>Единый поиск и чат по 40+ источникам (Confluence, Slack, Google Drive, GitHub) с наследованием прав доступа к документам и проверкой источников цитирования.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">WeKnora и MaxKB</h3>
+              <div class="card-sub">Корпоративные базы знаний</div>
+            </div>
+            <span class="badge b-ok">MIT / GPL-3.0</span>
+          </div>
+          <p><strong>WeKnora</strong> (MIT, Tencent) объединяет RAG, агентский поиск и wiki-подход. <strong>MaxKB</strong> (GPL-3.0) работает как готовый веб-портал знаний на PostgreSQL и <code>pgvector</code>.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Open Notebook и LangGraph</h3>
+              <div class="card-sub">Исследования и агентский код</div>
+            </div>
+            <span class="badge b-ok">MIT</span>
+          </div>
+          <p><strong>Open Notebook</strong> превращает статьи, аудио и видео в локальные конспекты. <strong>LangGraph</strong> (код, без UI) задаёт графы состояний и контрольные точки, когда визуальные конструкторы упираются в сложную логику.</p>
+        </article>
+      </div>
+
+      <h3>Векторные хранилища и полнотекстовый поиск</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Инструмент</th>
+              <th>Архитектура</th>
+              <th>Когда брать</th>
+              <th>Лицензия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-item>
+              <td><strong>Qdrant</strong></td>
+              <td>Отдельный сервер на Rust, один бинарник</td>
+              <td>Дефолт для общей памяти агентов и сервисов: нативный гибрид dense + sparse, фильтрация по payload и квантование индексов</td>
+              <td><span class="badge b-ok">Apache-2.0</span></td>
+            </tr>
+            <tr data-item>
+              <td><strong>LanceDB</strong></td>
+              <td>Встраиваемая БД (embedded)</td>
+              <td>Дефолт без отдельного сервера: встроенный BM25 + векторы, хранение мультимодальных данных и версионирование таблиц</td>
+              <td><span class="badge b-ok">Apache-2.0</span></td>
+            </tr>
+            <tr data-item>
+              <td><strong>Milvus Lite</strong></td>
+              <td>Python-библиотека</td>
+              <td>Прототипирование с тем же API, что у кластерного Milvus, чтобы затем масштабироваться без переписывания кода</td>
+              <td><span class="badge b-ok">Apache-2.0</span></td>
+            </tr>
+            <tr data-item>
+              <td><strong>sqlite-vec</strong></td>
+              <td>Расширение SQLite</td>
+              <td>Проекты формата «один файл на одного агента» до ~1 млн векторов без поднятия отдельных сервисов</td>
+              <td><span class="badge b-ok">MIT / Apache-2.0</span></td>
+            </tr>
+            <tr data-item>
+              <td><strong>pgvector</strong></td>
+              <td>Расширение PostgreSQL</td>
+              <td>Если PostgreSQL уже развёрнут в проекте и выносить векторы в отдельный сервис нет смысла</td>
+              <td><span class="badge b-ok">PostgreSQL</span></td>
+            </tr>
+            <tr data-item>
+              <td><strong>Meilisearch / Typesense / OpenSearch / Tantivy</strong></td>
+              <td>Полнотекстовые движки (BM25)</td>
+              <td>Вторая половина гибридного поиска: чистые эмбеддинги плохо ищут точные артикулы, серийные номера и коды ошибок</td>
+              <td><span class="badge b-ok">MIT / GPL / Apache</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="docs">
+      <h2>Документы и OCR-конвейер</h2>
+      <p class="sec-note">Для домашнего архива и RAG чаще всего связывают три инструмента: предварительную подготовку PDF, извлечение разметки с таблицами и систему хранения.</p>
+      <div class="grid">
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Docling</h3>
+              <div class="card-sub">PDF и Office в Markdown/JSON</div>
+            </div>
+            <span class="badge b-ok">MIT</span>
+          </div>
+          <p>Стабильный парсер документов от IBM Research: аккуратно восстанавливает структуру разделов и таблицы. Есть готовый интеграционный коннектор для автоматической загрузки в Paperless-ngx.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">MinerU</h3>
+              <div class="card-sub">Пакетный разбор сложных PDF и формул</div>
+            </div>
+            <span class="badge b-warn">MinerU License</span>
+          </div>
+          <p>Высокая скорость на батчах и сильное распознавание формул и многоколоночных макетов. В 2026 году перешёл с AGPL на MinerU Open Source License: веса под Apache-2.0, коммерция бесплатна до 100 млн MAU или $20 млн выручки в месяц, публичные сервисы обязаны указывать атрибуцию.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Marker</h3>
+              <div class="card-sub">Быстрая конвертация на GPU</div>
+            </div>
+            <span class="badge b-warn">Apache-2.0 + веса</span>
+          </div>
+          <p>Конвертирует PDF, презентации и документы в Markdown, JSON и HTML с высокой пропускной способностью на видеокарте. Код открыт под Apache-2.0, но для коммерческого использования весов действует порог по выручке.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">PaddleOCR / RapidOCR / PP-OCRv6</h3>
+              <div class="card-sub">Лёгкий OCR на CPU и ONNX</div>
+            </div>
+            <span class="badge b-ok">Apache-2.0</span>
+          </div>
+          <p>Связка детекции и распознавания текста без тяжёлого фреймворка PaddlePaddle через ONNX Runtime. Модели PP-OCRv6 и специализированные кириллические сборки справляются с печатным и рукописным русским текстом.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Stirling-PDF</h3>
+              <div class="card-sub">Редактор PDF и REST API</div>
+            </div>
+            <span class="badge b-ok">MIT core</span>
+          </div>
+          <p>Локальный веб-набор из 50+ инструментов (склейка, нарезка, обезличивание, разовый OCR) с REST API для автоматических скриптов. Ядро открыто под MIT, корпоративные модули вынесены под отдельную лицензию.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Paperless-ngx</h3>
+              <div class="card-sub">Долгосрочный архив документов</div>
+            </div>
+            <span class="badge b-warn">GPL-3.0</span>
+          </div>
+          <p>Принимает сканы из папок и почты, запускает OCR, расставляет теги и индексирует архив. Типовой паттерн: обработка файла в Stirling-PDF → извлечение текста через Docling → хранение и поиск в Paperless-ngx.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="coding">
+      <h2>Инструменты для кода, IDE и автономные агенты</h2>
+      <p class="sec-note">Агенты, которым нужен надёжный вызов инструментов (<code>tool calling</code>) и чтение множества файлов, требуют локальную модель от 30B параметров и выше. Модели на 8–14B уверенно тянут только чат и автодополнение.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Инструмент</th>
+              <th>Формат</th>
+              <th>Сильная сторона и сценарий</th>
+              <th>Лицензия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-item>
+              <td><strong>Aider</strong></td>
+              <td>Терминал</td>
+              <td>Парное программирование с привязкой к Git: строит карту репозитория и сразу оформляет чистые коммиты</td>
+              <td><span class="badge b-ok">Apache-2.0</span></td>
+            </tr>
+            <tr data-item>
+              <td><strong>Cline / Roo Code</strong></td>
+              <td>Расширение VS Code</td>
+              <td>Агент прямо в редакторе с разделением планирования и действий (<code>Plan → Act</code>), режимами architect/coder/reviewer и поддержкой MCP</td>
+              <td><span class="badge b-ok">Apache-2.0</span></td>
+            </tr>
+            <tr data-item>
+              <td><strong>OpenCode</strong></td>
+              <td>Терминал и десктоп</td>
+              <td>Агентский интерфейс с поддержкой 75+ провайдеров, включая локальные серверы <code>llama.cpp</code>, <code>Ollama</code> и <code>vLLM</code></td>
+              <td><span class="badge b-ok">MIT</span></td>
+            </tr>
+            <tr data-item>
+              <td><strong>Continue</strong></td>
+              <td>VS Code и JetBrains</td>
+              <td>Быстрое автодополнение (FIM) и контекстный чат в привычной IDE с привязкой к локальному серверу</td>
+              <td><span class="badge b-ok">Apache-2.0</span></td>
+            </tr>
+            <tr data-item>
+              <td><strong>OpenHands</strong></td>
+              <td>Веб-платформа / Docker</td>
+              <td>Автономный агент в изолированной песочнице для самостоятельного решения задач и подготовки PR</td>
+              <td><span class="badge b-ok">MIT</span></td>
+            </tr>
+            <tr data-item>
+              <td><strong>Goose</strong></td>
+              <td>CLI и десктоп</td>
+              <td>Расширяемый рантайм для локальных агентов, построенный вокруг протокола MCP</td>
+              <td><span class="badge b-ok">Apache-2.0</span></td>
+            </tr>
+            <tr data-item>
+              <td><strong>Tabby</strong></td>
+              <td>Self-hosted сервер</td>
+              <td>Корпоративный сервер автодополнения кода для изолированных контуров без выхода в интернет</td>
+              <td><span class="badge b-ok">Apache-2.0</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="voice-media">
+      <h2>Голос, транскрипция, медиа и компьютерное зрение</h2>
+      <p class="sec-note">Смежные локальные сервисы, которые используют общие видеокарты рядом с LLM.</p>
+      <div class="grid">
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Home Assistant Assist + Wyoming</h3>
+              <div class="card-sub">Локальный голосовой конвейер</div>
+            </div>
+            <span class="badge b-ok">MIT / Apache-2.0</span>
+          </div>
+          <p>Стандарт для умного дома без облака: wake-word (<code>openWakeWord</code> / <code>microWakeWord</code> на ESP32) → STT (<code>faster-whisper</code>) → агент → TTS (<code>Piper</code>, <code>Kokoro</code>, <code>Silero</code>). Флаг <code>prefer_local_intents</code> оставляет бытовые команды субсекундными.</p>
+          <div class="card-meta">Прежний пакет Rhasspy устарел; новые установки строятся на модульных контейнерах протокола Wyoming (Speaches, whisper.cpp server, Vosk).</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Pipecat и LiveKit Agents</h3>
+              <div class="card-sub">Голосовые агенты и WebRTC</div>
+            </div>
+            <span class="badge b-ok">BSD-2 / Apache-2.0</span>
+          </div>
+          <p><strong>Pipecat</strong> собирает кастомный голосовой конвейер с моделью определения конца реплики. <strong>LiveKit Agents</strong> добавляет свой WebRTC/SIP-сервер для телефонии и множества одновременных устройств.</p>
+          <div class="card-meta">End-to-end модель <strong>Moshi</strong> (full-duplex) работает пока только с английской речью, поэтому для русского языка сохраняется каскад ASR → LLM → TTS.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">WhisperX, faster-whisper, Parakeet, Senko</h3>
+              <div class="card-sub">Транскрипция и разделение голосов</div>
+            </div>
+            <span class="badge b-ok">MIT / BSD-2</span>
+          </div>
+          <p><strong>faster-whisper</strong> и <strong>NVIDIA Parakeet</strong> отвечают за распознавание речи, <strong>WhisperX</strong> добавляет пословные таймкоды и диаризацию (при известном числе участников фиксируйте <code>--min_speakers</code> и <code>--max_speakers</code>), а <strong>Senko</strong> на C++ размечает час аудио на RTX 4090 примерно за 5 секунд.</p>
+          <div class="card-meta">В качестве готового десктоп-нотетейкера используют <strong>Vibe</strong> (MIT) или <strong>Meetily</strong> (MIT Community; диаризация в платной версии Pro).</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">ComfyUI и SwarmUI</h3>
+              <div class="card-sub">Генерация изображений и видео</div>
+            </div>
+            <span class="badge b-warn">GPL-3.0 / MIT</span>
+          </div>
+          <p><strong>ComfyUI</strong> (GPL-3.0) стал стандартом для FLUX, Wan и LTX: на 24 ГБ VRAM его запускают с флагом <code>--lowvram</code>, перенося text-encoder в системную память. <strong>SwarmUI</strong> (MIT) даёт понятный фасад поверх узлов ComfyUI.</p>
+          <div class="card-meta">Fooocus переведён в режим редких исправлений ошибок и, как A1111 с InvokeAI, уступает место ComfyUI.</div>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Immich и PhotoPrism</h3>
+              <div class="card-sub">Локальный фото- и видеоархив</div>
+            </div>
+            <span class="badge b-warn">AGPL-3.0</span>
+          </div>
+          <p><strong>Immich</strong> индексирует семейный архив с помощью CLIP-поиска, распознавания лиц и OCR (поддерживает CUDA, ROCm и OpenVINO). <strong>PhotoPrism</strong> предлагает похожие возможности под AGPL-3.0 и умеет генерировать подписи через Ollama.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Frigate и модели детекции</h3>
+              <div class="card-sub">NVR и детекция по RTSP</div>
+            </div>
+            <span class="badge b-ok">MIT / AGPL-3.0</span>
+          </div>
+          <p><strong>Frigate</strong> (MIT) анализирует потоки с камер через ONNX, TensorRT, OpenVINO или Hailo-8 при минимальной нагрузке на CPU (устаревшие USB-модули Coral больше не рекомендуют). Для детекции используют <strong>RF-DETR</strong> (Apache-2.0), <strong>RTMDet</strong> (MIT) или <strong>YOLO26</strong> (AGPL-3.0).</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="ops">
+      <h2>Веб-поиск, оркестрация и наблюдаемость</h2>
+      <div class="grid">
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">SearXNG + Perplexica</h3>
+              <div class="card-sub">Приватный веб-поиск для агентов</div>
+            </div>
+            <span class="badge b-warn">AGPL-3.0 / MIT</span>
+          </div>
+          <p><strong>SearXNG</strong> (AGPL-3.0) собирает выдачу десятков поисковиков без профилирования пользователя и отдаёт её в JSON. <strong>Perplexica</strong> (MIT) строит поверх SearXNG и локальной LLM собственный аналог Perplexity.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Crawl4AI, Trafilatura, Firecrawl</h3>
+              <div class="card-sub">Превращение сайтов в Markdown</div>
+            </div>
+            <span class="badge b-ok">Apache-2.0 / AGPL-3.0</span>
+          </div>
+          <p><strong>Crawl4AI</strong> (Apache-2.0) и <strong>Trafilatura</strong> (Apache-2.0) очищают HTML от меню и баннеров в чистый текст для RAG. <strong>Firecrawl</strong> (AGPL-3.0) добавляет обход JS-сайтов и краулинг целых доменов.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">n8n и Temporal</h3>
+              <div class="card-sub">Автоматизация и надёжные очереди</div>
+            </div>
+            <span class="badge b-warn">Fair-code / MIT</span>
+          </div>
+          <p><strong>n8n</strong> (Sustainable Use License) удобен для домашних сценариев: готовые ноды AI-агентов, MCP и сотни интеграций (нельзя перепродавать как хостинг). <strong>Temporal</strong> (MIT) нужен для долгих и отказоустойчивых задач с очередями.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Langflow и Flowise</h3>
+              <div class="card-sub">Визуальные конструкторы пайплайнов</div>
+            </div>
+            <span class="badge b-risk">Flowise: EOL 08.2026</span>
+          </div>
+          <p><strong>Langflow</strong> (MIT) продолжает развиваться как визуальный конструктор потоков. <strong>Flowise</strong> после поглощения Workday официально заморожен и закрыт 31 августа 2026 года: новые проекты на нём начинать нельзя.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Arize Phoenix</h3>
+              <div class="card-sub">Локальная трассировка агентов</div>
+            </div>
+            <span class="badge b-warn">ELv2</span>
+          </div>
+          <p>Дефолт для домашней лаборатории: ставится одной командой (<code>pip install arize-phoenix</code>), принимает OpenTelemetry/OpenInference без тяжёлой инфраструктуры. Запрещено только сдавать в аренду третьим лицам как SaaS.</p>
+        </article>
+
+        <article class="card" data-item>
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Langfuse</h3>
+              <div class="card-sub">Полная аналитика · ClickHouse</div>
+            </div>
+            <span class="badge b-ok">MIT core + EE</span>
+          </div>
+          <p>Версионирование промптов, трассировка, учёт токенов и автоматическая оценка ответов (LLM-as-a-judge). В январе 2026 года приобретён ClickHouse. Требует ClickHouse, Postgres, Redis и S3; для GPU-мониторинга рядом держат <code>nvtop</code>, <code>glances</code> и метрики Prometheus.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="topology">
+      <h2>Пример рабочей топологии на три узла</h2>
+      <p class="sec-note">Вариант распределения нагрузки из практики: интерактивные ответы идут на быструю десктопную карту, дежурные сервисы живут на тихом Mac, а тяжёлые пакетные задачи уходят на 128 ГБ общей памяти.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Узел</th>
+              <th>Стек инференса</th>
+              <th>Задачи и модели (из доклада)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-item>
+              <td><strong>RTX 4090 (24 ГБ VRAM)</strong></td>
+              <td><code>llama-server</code> за <code>llama-swap</code> + ComfyUI</td>
+              <td>Интерактивный чат и код (GLM-4.7-Flash Q4, Qwen3.8 27B Q5), эмбеддинги, генерация изображений и видео (FLUX klein, LTX-2.5, Wan 2.2), быстрая диаризация Senko + Parakeet</td>
+            </tr>
+            <tr data-item>
+              <td><strong>Mac 64 ГБ (Unified)</strong></td>
+              <td>MLX + Qdrant + Postgres + Open WebUI</td>
+              <td>Постоянно включённый тихий сервер 24/7: дежурная LLM (Qwen3.8 27B Q8), голосовой конвейер (whisper-mlx, Kokoro/Silero), интерфейс чата и векторная база</td>
+            </tr>
+            <tr data-item>
+              <td><strong>Strix Halo 128 ГБ</strong></td>
+              <td><code>llama.cpp</code> (Vulkan для генерации, ROCm 7.x для prefill)</td>
+              <td>Крупные MoE-модели (GPT-OSS-120B, Qwen3-Coder-Next 80B-A3B, MiniMax M2.7) и пакетные ночные воркеры: OCR, транскрибация встреч, переиндексация RAG</td>
+            </tr>
+            <tr data-item>
+              <td><strong>Общий слой сети</strong></td>
+              <td>LiteLLM + Tailscale + n8n + Frigate + Immich</td>
+              <td>Единый API-адрес с резервированием маршрутов, приватный VPN между узлами, домашняя автоматизация, видеоаналитика и фотоархив</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="licenses">
+      <h2>Лицензионная карта: на что обратить внимание</h2>
+      <p class="sec-note">Открытые веса модели или открытый исходный код на GitHub не всегда означают право на перепродажу или запуск корпоративного SaaS. Для личного домашнего сервера подходят все группы, кроме закрытых проектов; для продукта и команды проверьте ограничения заранее.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Категория лицензии</th>
+              <th>Представители</th>
+              <th>Что ограничивает</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-item>
+              <td><span class="badge b-ok">MIT / Apache-2.0 / BSD</span></td>
+              <td>llama.cpp, llama-swap, Ollama, vLLM, SGLang, MLX, LibreChat, AnythingLLM, Jan, LightRAG, RAGFlow, Qdrant, LanceDB, Docling, Aider, Cline, OpenCode, OpenHands, Frigate, Vibe</td>
+              <td>Практически нет ограничений: достаточно сохранять уведомление об авторских правах.</td>
+            </tr>
+            <tr data-item>
+              <td><span class="badge b-warn">AGPL-3.0 / GPL-3.0</span></td>
+              <td>Khoj, SearXNG, Immich, PhotoPrism, Paperless-ngx, MaxKB, ComfyUI, YOLO26, Firecrawl</td>
+              <td>При доработке кода и предоставлении сетевого сервиса (AGPL) или распространении (GPL) требуется открывать исходники производного продукта. Для личного использования ограничений нет.</td>
+            </tr>
+            <tr data-item>
+              <td><span class="badge b-warn">Условный Open Source / Fair-code</span></td>
+              <td>Open WebUI (branding), Dify (no multi-tenant SaaS), LobeChat (комм. лицензия на форки), MinerU (пороги MAU/выручки), n8n (Sustainable Use), Arize Phoenix (ELv2)</td>
+              <td>Внутреннее использование в компании разрешено; запрещена перепродажа как облачного сервиса (SaaS), удаление логотипов или превышение порогов без коммерческого договора.</td>
+            </tr>
+            <tr data-item>
+              <td><span class="badge b-neutral">Проприетарное freeware</span></td>
+              <td>LM Studio (приложение)</td>
+              <td>Бесплатно для личного и рабочего применения внутри компании; исходный код закрыт, предоставление как внешнего сервиса запрещено.</td>
+            </tr>
+            <tr data-item>
+              <td><span class="badge b-risk">Архив / End of Life</span></td>
+              <td>Flowise (EOL 31.08.2026), Reor (архив), Rhasspy (устарел), Fooocus (bug-fix)</td>
+              <td>Поддержка прекращена или сведена к минимуму. Новые сервисы стоит строить на живых альтернативах.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Руслан Гайнанов · Справочник к докладу «Своя локальная AI-лаборатория» (Т1 ЛАМПА Джуниор, ноябрь 2026)</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const input = document.getElementById("tool-filter");
+      const count = document.getElementById("filter-count");
+      const items = Array.from(document.querySelectorAll("[data-item]"));
+      const sections = Array.from(document.querySelectorAll("main section"));
+      if (!input || !items.length) return;
+
+      function applyFilter() {
+        const q = input.value.trim().toLowerCase();
+        let visible = 0;
+        for (const el of items) {
+          const match = !q || el.textContent.toLowerCase().includes(q);
+          el.classList.toggle("is-hidden", !match);
+          if (match) visible += 1;
+        }
+        for (const sec of sections) {
+          const secItems = sec.querySelectorAll("[data-item]");
+          if (!secItems.length) continue;
+          const anyVisible = Array.from(secItems).some((el) => !el.classList.contains("is-hidden"));
+          sec.classList.toggle("is-hidden", !anyVisible);
+        }
+        count.textContent = q ? `${visible} из ${items.length}` : "";
+      }
+
+      input.addEventListener("input", applyFilter);
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && input.value) {
+          input.value = "";
+          applyFilter();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

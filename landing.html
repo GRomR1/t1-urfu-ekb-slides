@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Своя локальная AI-лаборатория: от RAG до генерации видео</title>
+  <meta name="description" content="Материалы к докладу «Своя локальная AI-лаборатория: от RAG до генерации видео» (Т1 ЛАМПА Джуниор, УрФУ).">
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --ink: #1f2428;
+      --muted: #525c66;
+      --border: #d7e0ea;
+      --accent: #0082b0;
+      --accent-bright: #1daff7;
+      --navy: #004574;
+      --radius: 10px;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #006694 100%);
+      color: #ffffff;
+      padding: 40px 0 32px;
+      border-bottom: 4px solid var(--accent-bright);
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      color: #cbe9fa;
+      margin: 0 0 10px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 4.2vw, 38px);
+      line-height: 1.18;
+      font-weight: 700;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 17px;
+      color: #e6f3fc;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 36px 0;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .btn-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 69, 116, 0.08);
+    }
+
+    .btn-card h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: var(--navy);
+    }
+
+    .btn-card p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .btn-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--accent);
+    }
+
+    .btn-card.primary .btn-label {
+      background: var(--navy);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    footer p {
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Т1 ЛАМПА Джуниор · УрФУ · Екатеринбург</p>
+      <h1>Своя локальная AI-лаборатория: от RAG до генерации видео</h1>
+      <p class="lead">Материалы к докладу Руслана Гайнанова (@gainanovrus)</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="actions">
+        <a class="btn-card primary" href="/slides/">
+          <div>
+            <h2>Презентация доклада</h2>
+            <p>Слайды в PDF: зачем локальные LLM, софт, выбор моделей под задачи, категории железа и рекомендации.</p>
+          </div>
+          <span class="btn-label">Открыть презентацию</span>
+        </a>
+
+        <a class="btn-card" href="/soft/">
+          <div>
+            <h2>Справочник софта и стека</h2>
+            <p>Интерактивный перечень инструментов с фильтром и лицензиями: инференс, шлюзы, RAG, агенты, голос и OCR.</p>
+          </div>
+          <span class="btn-label">Открыть справочник</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Руслан Гайнанов · Т1 ЛАМПА Джуниор, ноябрь 2026</p>
+    </div>
+  </footer>
+</body>
+</html>
